@@ -1,0 +1,14 @@
+[Unit]
+Description=Cloudship middleware requests
+
+[Socket]
+ListenStream=/run/cloudship-mid.sock
+Accept=yes
+SocketUser=cloudship
+SocketGroup=cloudship
+SocketMode=0600
+MaxConnections=5
+RemoveOnStop=yes
+
+[Install]
+WantedBy=sockets.target

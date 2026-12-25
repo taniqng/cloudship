@@ -1,0 +1,59 @@
+#!/bin/sh
+# Cloudship package v1
+set -eu
+umask 077
+out=
+case ${1-} in
+  jar|war|image) kind=$1 ;;
+  docker) kind=image ;;
+  *) echo "Usage: sh scripts/package jar|war|image" >&2; exit 64 ;;
+esac
+shift
+
+# The worker supplies its own isolated checkout and temporary output directory.
+if [ "${1-}" = --worker ]; then
+  tmp=$2
+  shift 2
+else
+  [ "$#" = 0 ] && [ "$(git rev-parse --show-toplevel)" = "$PWD" ] || exit 64
+  out="$PWD/dist/cloudship"
+  [ ! -L dist ] && [ ! -L "$out" ] || exit 65
+  mkdir -p "$out"
+  tmp=$(mktemp -d)
+  trap 'rm -rf "$tmp"' EXIT
+  mkdir "$tmp/src"
+  git archive --format=tar -o "$tmp/repo.tar" HEAD
+  tar -xf "$tmp/repo.tar" -C "$tmp/src"
+  cd "$tmp/src"
+fi
+
+if [ "$kind" = image ]; then
+  [ -f Dockerfile ] && [ ! -L Dockerfile ] || exit 65
+  set -- docker build --pull --iidfile "$tmp/image.id" "$@" \
+    --output "type=docker,dest=$tmp/image.tar" .
+else
+  [ -f pom.xml ] && [ ! -L pom.xml ] || exit 65
+  security=$(docker info --format '{{json .SecurityOptions}}')
+  case "$security" in
+    *rootless*) user=0:0 ;;
+    *) user="$(id -u):$(id -g)" ;;
+  esac
+  registry=${1-}
+  if [ "$#" -gt 0 ]; then shift; fi
+  set -- docker run --rm --user "$user" "$@" \
+    --env "MAVEN_OPTS=-Xmx320m -XX:ActiveProcessorCount=1" --env MAVEN_CONFIG=/tmp/m2 \
+    -v "$PWD:/work" -w /work "${registry}maven:3.9-eclipse-temurin-17" \
+    mvn -B -Duser.home=/tmp -Dmaven.repo.local=/tmp/m2 clean verify
+fi
+if [ -z "${out-}" ]; then exec "$@"; fi
+"$@"
+if [ "$kind" = image ]; then
+  mv "$tmp/image.tar" "$tmp/image.id" "$out/"
+else
+  set -- target/*."$kind"
+  [ "$#" = 1 ] && [ ! -L target ] && [ ! -L "$1" ] && [ -f "$1" ] && [ -s "$1" ] || {
+    echo "Expected a single target/*.$kind" >&2; exit 66
+  }
+  mv "$1" "$out/app.$kind"
+fi
+echo "Output: $out"

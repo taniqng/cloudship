@@ -1,0 +1,30 @@
+[Unit]
+Description=Cloudship isolated middleware worker
+After=network.target
+
+[Service]
+User=cloudship-mid
+Group=cloudship-mid
+WorkingDirectory=/opt/cloudship/current
+Environment=HOME=/var/lib/cloudship-mid
+Environment=PATH=/usr/local/bin:/usr/bin:/bin
+ExecStart=/usr/bin/python3 -B /opt/cloudship/current/middleware.py
+StandardInput=socket
+StandardOutput=socket
+StandardError=journal
+UMask=0077
+RuntimeMaxSec=1200
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=/var/lib/cloudship-mid
+ReadOnlyPaths=-/var/lib/cloudship-mid/.config -/var/lib/cloudship-mid/.local -/var/lib/cloudship-mid/.docker
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_UNIX
+MemoryMax=100M
+TasksMax=64

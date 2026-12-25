@@ -1,0 +1,15 @@
+[Unit]
+Description=Cloudship trade/order-api test JAR
+After=network-online.target
+
+[Service]
+WorkingDirectory=%h/.cloudship/cs-trade.order-api.test/current
+EnvironmentFile=%h/.cloudship/cs-trade.order-api.test/current/app.env
+ExecStart=/usr/bin/java -jar app.jar
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=30
+NoNewPrivileges=true
+
+[Install]
+WantedBy=default.target

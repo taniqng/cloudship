@@ -1,0 +1,17 @@
+[Unit]
+Description=Cloudship trade/order-web test WAR
+After=network-online.target
+
+[Service]
+WorkingDirectory=%h/.cloudship/cs-trade.order-web.test/current
+EnvironmentFile=%h/.cloudship/cs-trade.order-web.test/current/app.env
+Environment=CATALINA_BASE=%h/tomcat/order-test
+Environment=CATALINA_HOME=/opt/tomcat
+ExecStart=/opt/tomcat/bin/catalina.sh run
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=30
+NoNewPrivileges=true
+
+[Install]
+WantedBy=default.target

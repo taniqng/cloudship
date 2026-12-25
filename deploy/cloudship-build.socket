@@ -1,0 +1,13 @@
+[Unit]
+Description=Cloudship local build requests
+
+[Socket]
+ListenStream=/run/cloudship-build.sock
+SocketUser=cloudship
+SocketMode=0600
+Accept=yes
+MaxConnections=1
+RemoveOnStop=yes
+
+[Install]
+WantedBy=sockets.target

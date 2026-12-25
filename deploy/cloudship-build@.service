@@ -1,0 +1,31 @@
+[Unit]
+Description=Cloudship local build
+CollectMode=inactive-or-failed
+
+[Service]
+User=cloudship-build
+Group=cloudship-build
+Environment=HOME=/var/lib/cloudship-build
+Environment=TMPDIR=/var/lib/cloudship-build/jobs
+Environment=CLOUDSHIP_OFFICIAL_ECR=1
+WorkingDirectory=/var/lib/cloudship-build/jobs
+ExecStart=/usr/bin/python3 -I -B /opt/cloudship/current/builder.py --worker
+StandardInput=socket
+StandardOutput=socket
+StandardError=journal
+RuntimeMaxSec=1500
+MemoryMax=192M
+CPUQuota=80%
+TasksMax=80
+UMask=0077
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=/var/lib/cloudship-build
+InaccessiblePaths=/var/lib/cloudship /etc/cloudship -/home -/root
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectKernelTunables=true
+ProtectControlGroups=true
+ProtectKernelModules=true
+RestrictSUIDSGID=true
+CapabilityBoundingSet=

@@ -1,0 +1,31 @@
+[Unit]
+Description=Cloudship AI work request
+
+[Service]
+User=cloudship-ai
+Group=cloudship-ai
+WorkingDirectory=/var/lib/cloudship-ai
+Environment=HOME=/var/lib/cloudship-ai
+Environment=PATH=/opt/cloudship-ai/bin:/usr/local/bin:/usr/bin:/bin
+ExecStart=/usr/bin/python3 -B -u /opt/cloudship/current/worker_link.py
+StandardInput=socket
+StandardOutput=socket
+StandardError=journal
+UMask=0077
+RuntimeMaxSec=90min
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+CapabilityBoundingSet=
+ReadWritePaths=/var/lib/cloudship-ai
+InaccessiblePaths=/var/lib/cloudship /etc/cloudship
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+MemoryMax=512M
+TasksMax=100
+CPUQuota=85%

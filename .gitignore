@@ -1,0 +1,27 @@
+.state/
+__pycache__/
+*.pyc
+/inventory.json
+.DS_Store
+
+# Local configuration, credentials and runtime data
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+*.p12
+*.cred
+*.db
+*.db-shm
+*.db-wal
+*.sqlite*
+.venv/
+node_modules/
+
+# Local production handover notes and generated packages
+/deploy/lc.md
+/deploy/cloudship-*.tar.gz
+/dist/
+/Cloudship-*.zip
+/Cloudship-*首次登录*.txt

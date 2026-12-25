@@ -1,0 +1,27 @@
+[Unit]
+Description=Cloudship CI/CD controller (ops.light-circle.cn)
+After=network.target
+
+[Service]
+User=cloudship
+Group=cloudship
+WorkingDirectory=/opt/cloudship/current
+Environment=HOME=/var/lib/cloudship
+Environment=PATH=/usr/local/bin:/usr/bin:/bin
+LoadCredentialEncrypted=aliyun.json:/etc/cloudship/aliyun.cred
+ExecStart=/usr/bin/python3 -B -u /opt/cloudship/current/server.py --inventory /etc/cloudship/inventory.json --port 8790 --public-host ops.light-circle.cn
+Restart=on-failure
+RestartSec=5
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/cloudship
+ProtectKernelTunables=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+CapabilityBoundingSet=
+
+[Install]
+WantedBy=multi-user.target

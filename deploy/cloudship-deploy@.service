@@ -1,0 +1,34 @@
+[Unit]
+Description=Cloudship isolated application deployment
+After=network.target
+CollectMode=inactive-or-failed
+
+[Service]
+User=cloudship-app
+Group=cloudship-app
+WorkingDirectory=/opt/cloudship/current
+Environment=HOME=/var/lib/cloudship-app
+Environment=PATH=/usr/local/bin:/usr/bin:/bin
+ExecStart=/usr/bin/python3 -I -B /opt/cloudship/current/runner.py --worker
+StandardInput=socket
+StandardOutput=socket
+StandardError=journal
+RuntimeMaxSec=1200
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=tmpfs
+# On lc, expose only the cloudship-app runtime directory to its worker.
+BindReadOnlyPaths=/run/user/1003
+ReadWritePaths=/var/lib/cloudship-app/.cloudship
+InaccessiblePaths=/var/lib/cloudship /etc/cloudship
+ProtectKernelTunables=true
+ProtectControlGroups=true
+ProtectKernelModules=true
+RestrictSUIDSGID=true
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+MemoryMax=128M
+TasksMax=64

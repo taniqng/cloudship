@@ -1,0 +1,13 @@
+[Unit]
+Description=Cloudship isolated AI worker socket
+
+[Socket]
+ListenStream=/run/cloudship-ai.sock
+SocketUser=cloudship
+SocketMode=0600
+Accept=yes
+MaxConnections=5
+RemoveOnStop=yes
+
+[Install]
+WantedBy=sockets.target

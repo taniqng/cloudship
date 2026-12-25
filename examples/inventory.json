@@ -1,0 +1,12 @@
+{
+  "cloud": {"aliyun": {"trade-ali": "trade"}, "tencent": {"trade-tc": "trade"}},
+  "builder": "",
+  "sources": {
+    "trade-read": {"namespace": "trade", "prefix": "git@code.example.com:trade/"}
+  },
+  "hosts": {
+    "trade-test-01": {"namespace":"trade", "env":"test", "address":"10.12.0.11"},
+    "trade-prod-01": {"namespace":"trade", "env":"prod", "address":"10.12.1.11"},
+    "trade-prod-02": {"namespace":"trade", "env":"prod", "address":"10.12.1.12"}
+  }
+}
